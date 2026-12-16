@@ -9,7 +9,12 @@ This doc covers only what is different on Android. Everything in `GO_LIVE.md`
 about local-only data, DPDP, crash reporting, updates and the cessation
 framing still applies and is not repeated.
 
-**Where this stands today**
+**Update 2026-12-16:** `eas.json`, Play assets and the listing draft now
+exist; A1 is fixed and A9/A14 are settled (see the table). The owner's
+step-by-step is `PLAY_BETA_RUNBOOK.md`; listing text and App content answers
+are in `store/play/LISTING.md`.
+
+**Where this stood on 2026-11-16**
 
 - No Android build of Stub has ever been run. There is no `eas.json`, no EAS
   project linked in `app.json`, no `android/` directory, and no Android SDK
@@ -43,7 +48,7 @@ are things the first build must confirm.
 
 | # | Finding | Kind | Where |
 |---|---|---|---|
-| A1 | **Name edit in Profile does nothing on Android.** It uses `Alert.prompt`, which exists only on iOS. The code comment says so: "iOS-only, which is the only platform we ship". Needs a small modal with a text field | **Bug** | `src/screens/ProfileScreen.tsx:93` |
+| A1 | **Name edit in Profile does nothing on Android.** It uses `Alert.prompt`, which exists only on iOS. The code comment says so: "iOS-only, which is the only platform we ship". Needs a small modal with a text field. *Fixed 2026-12-16 with `NameEditSheet`, not device-checked* | **Bug** | `src/screens/ProfileScreen.tsx:93` |
 | A2 | Notification permission copy says "We'll ask iOS for permission". *Fixed 2026-11-16 (merged, not device-checked)* | **Bug** (copy) | `src/strings.ts:97` |
 | A3 | ~~Privacy page is written for iPhone only.~~ **Fixed 2026-11-16** in the working tree: the page now covers both platforms, both stores and both backup systems. It goes live when the change is merged to main and pushed | Fixed, not yet live | `docs/index.html` |
 | A4 | Android 13+ needs a runtime notification permission; confirm the existing prompt flow triggers it and that denial is handled | Verify | `src/notifications.ts` |
@@ -51,12 +56,12 @@ are things the first build must confirm.
 | A6 | Xiaomi, Oppo, Vivo and Realme phones, which are most of the Indian market, have aggressive battery managers that can drop scheduled notifications. Test on at least one | Verify | — |
 | A7 | Gold glow on medals, Health and Goal uses iOS shadow properties, which Android ignores. Only the SOS button sets `elevation`. Cosmetic; the cards will look flatter | Cosmetic | `src/Medal.tsx:42`, `HealthScreen.tsx:237`, `GoalScreen.tsx:536` |
 | A8 | Edge-to-edge display is mandatory at this SDK level. Check the tab bar and the SOS button against the gesture bar, and the hardware back button on SOS, Backfill, Nicotine and the setup flow. `predictiveBackGestureEnabled` is already `false` | Verify | `app.json` |
-| A9 | Target API level. Google requires new apps to target Android 16 (API 36) since 2026-08-31. Expo SDK 54 is expected to target 36; read the value from the first build before relying on it | Verify | build output |
+| A9 | Target API level. Google requires new apps to target Android 16 (API 36) since 2026-08-31. Expo SDK 54 is expected to target 36; read the value from the first build before relying on it. *2026-12-16: React Native 0.81's `libs.versions.toml` sets targetSdk 36; a local prebuild confirms the manifest* | Settled | build output |
 | A10 | JSON export passes the whole dataset as share text. Android limits how much data one share can carry (about 1 MB in total, less in practice). Measured export size: 361 KB after a year at 10 a day, 722 KB at 20 a day, 1.4 MB after two years. Export a file instead, and add restore (review finding R4) | **Bug** at scale | `ProfileScreen.tsx:83` |
 | A11 | Android backs app data up to the user's Google account by default (Expo's `android.allowBackup` defaults to true, confirmed in the config plugin). That softens the single-device risk in `GO_LIVE.md` §8.2 the same way iOS backup does. The privacy page now says so. Confirm a restore actually brings the data back on a second device | Verify | — |
 | A12 | The expanding rows in the nicotine screen use `LayoutAnimation`, enabled on Android by an experimental flag that may do nothing under the new architecture. Worst case is no animation | Cosmetic | `NicotineScreen.tsx:31` |
 | A13 | Keyboard handling on the setup name step and steppers: no keyboard-avoiding wrapper anywhere. iOS happened to be fine | Verify | `SetupScreen.tsx` |
-| A14 | No `android.versionCode`. Let EAS manage it (`appVersionSource: remote`, `autoIncrement`) | Config | `eas.json` (to create) |
+| A14 | No `android.versionCode`. Let EAS manage it (`appVersionSource: remote`, `autoIncrement`). *Done 2026-12-16* | Config | `eas.json` |
 | A15 | Haptics vary widely across Android phones; the haptic vocabulary was tuned on iPhone | Verify | `src/haptics.ts` |
 | A16 | **The notification permission prompt will probably never appear.** The code asks for permission before creating the notification channel; Expo's documentation says Android 13+ shows no prompt until a channel exists. Every nudge and milestone would be silently off. Create the channel first. From documentation, not a device: check this first on the first build (review finding R2) | **Likely bug** | `src/notifications.ts:109,118` |
 | A17 | No link to the privacy policy inside the app. Google's user data policy asks for one in the app as well as on the listing. Add an About section to Profile (review finding R10). *Fixed 2026-11-16 (merged, not device-checked)* | Gap | `ProfileScreen.tsx` |
