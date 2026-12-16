@@ -27,6 +27,7 @@ import { sendPreviewNotifications } from '../notifications';
 import { copy } from '../strings';
 import { color, font, radius } from '../theme';
 import { useHoldRepeat } from '../useHoldRepeat';
+import { NameEditSheet } from './NameEditSheet';
 
 const PACE_LABEL: { id: Pace; name: string; rate: string }[] = [
   { id: 'chill', name: 'Chill', rate: '−½/wk' },
@@ -87,21 +88,10 @@ export function ProfileScreen() {
     }).catch(() => {});
   };
 
-  // Alert.prompt is iOS-only, which is the only platform we ship — a whole
-  // screen for a one-word edit would be ceremony. Clearing the field goes
-  // back to anonymous; cleanName in the store handles trim/cap/empty.
-  const editName = () => {
-    Alert.prompt(
-      'Your name',
-      "What should we call you? Leave it empty to stay anonymous.",
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Save', onPress: (text?: string) => setName(text) },
-      ],
-      'plain-text',
-      profile.name ?? '',
-    );
-  };
+  // Alert.prompt was iOS-only and did nothing on Android (ANDROID_LAUNCH A1),
+  // so the edit opens a small cross-platform sheet instead.
+  const [editingName, setEditingName] = React.useState(false);
+  const editName = () => setEditingName(true);
 
   const confirmReset = () => {
     Alert.alert(copy('resetTitle'), copy('resetBody'), [
@@ -122,6 +112,15 @@ export function ProfileScreen() {
       style={{ flex: 1, backgroundColor: color.bg }}
       contentContainerStyle={{ padding: 22, paddingTop: 16, paddingBottom: 40 }}
     >
+      <NameEditSheet
+        visible={editingName}
+        initial={profile.name ?? ''}
+        onCancel={() => setEditingName(false)}
+        onSave={(text) => {
+          setName(text);
+          setEditingName(false);
+        }}
+      />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Pressable
           onPress={() => nav.goBack()}
